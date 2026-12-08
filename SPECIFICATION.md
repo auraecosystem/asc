@@ -18,7 +18,7 @@ The extension alone does not define a grammar. ASC behavior is defined by this s
 3. Explicit metadata rather than implicit filename semantics.
 4. Predictable parsing and rendering.
 5. Backward-compatible evolution wherever practical.
-6. No execution of embedded content during parsing or validation.
+6. No execution of embedded content during parsing, validation, or rendering.
 
 ## 3. Document model
 
@@ -43,7 +43,7 @@ Unknown metadata keys should be preserved by editing tools. Validators should wa
 
 ## 5. Body syntax
 
-The body follows the Markdown-compatible subset described in [Syntax](docs/syntax.md). ASC does not define a separate competing markup language in version 0.1.0.
+The body follows the supported Markdown-compatible syntax described in [Syntax](docs/syntax.md). The reference renderer supports headings, paragraphs, emphasis, lists, blockquotes, code, links, images, and thematic breaks. Tables and other Markdown extensions are outside the reference renderer's core profile.
 
 ## 6. Parsing and safety
 
@@ -58,9 +58,13 @@ A parser or validator:
 - SHOULD report source locations for diagnostics.
 - SHOULD impose configurable document-size and resource limits.
 
+The reference renderer MUST disable raw HTML passthrough and MUST NOT emit unsafe link schemes as active links.
+
 ## 7. Rendering
 
-A renderer should produce equivalent semantic structure for supported Markdown constructs. Unsupported extensions should be preserved or reported, never silently executed.
+The reference renderer produces an HTML fragment from the document body; front matter is not rendered. Unsupported extensions are not treated as ASC-specific syntax. Renderers MUST NOT execute embedded content.
+
+Applications embedding the fragment in a larger page remain responsible for deployment-level controls such as Content Security Policy.
 
 ## 8. Versioning
 
@@ -72,4 +76,4 @@ A conforming ASC document uses UTF-8 text, valid optional front matter, and the 
 
 ## 10. Implementation status
 
-This repository contains the written profile, a Python reference parser and metadata validator, and a unit test suite. Markdown rendering and full CommonMark conformance remain future work.
+This repository contains the written profile, a Python reference parser and metadata validator, a safe HTML-fragment renderer, and unit tests. Full CommonMark conformance and Markdown extensions remain outside the current renderer profile.
