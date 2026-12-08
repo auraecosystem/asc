@@ -36,7 +36,9 @@ This repository also currently contains a DITA topic example (`index.DITA`) and 
 
 ## Scope and status
 
-The repository currently establishes the initial written profile and examples. A parser, validator, renderer, formal conformance suite, and build pipeline are not yet implemented.
+A Python reference parser and metadata validator are available in tools/asc.py. Install dependencies with python -m pip install -r requirements.txt, validate files with python tools/asc.py path/to/document.asc, and run tests with python -m unittest discover -s tests -v.
+
+The parser uses PyYAML safe loading, rejects duplicate keys, validates defined metadata fields, preserves the Markdown body as text, and never executes embedded code. Markdown rendering and full CommonMark conformance are not implemented.
 
 ## Principles
 
