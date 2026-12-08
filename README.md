@@ -6,8 +6,6 @@
 
 The initial project profile treats `.asc` as a **Markdown-compatible text document**. The extension is a filename convention; the content syntax is defined by this repository. It is not automatically AsciiDoc.
 
-This repository also currently contains a DITA topic example (`index.DITA`) and a legacy documentation-preview script (`run.sh`). They are preserved as existing repository content; they are not the ASC syntax definition.
-
 ## Documentation
 
 - [ASC specification](SPECIFICATION.md)
@@ -24,28 +22,65 @@ This repository also currently contains a DITA topic example (`index.DITA`) and 
 ├── docs/
 │   ├── format.md
 │   ├── syntax.md
-│   └── conventions.md
+│   ├── conventions.md
+│   └── build.asc
 ├── examples/
-│   ├── document.asc
-│   └── specification.asc
 ├── templates/
-│   └── specification.asc
+├── tools/
+│   ├── asc.py
+│   └── render.py
+├── tests/
+│   ├── test_asc.py
+│   └── test_render.py
+├── requirements.txt
 ├── index.DITA
-└── run.sh
+└── .bashrc
 ```
 
-## Scope and status
+## Install and use
 
-A Python reference parser and metadata validator are available in tools/asc.py. Install dependencies with python -m pip install -r requirements.txt, validate files with python tools/asc.py path/to/document.asc, and run tests with python -m unittest discover -s tests -v.
+Install the Python dependencies:
 
-The parser uses PyYAML safe loading, rejects duplicate keys, validates defined metadata fields, preserves the Markdown body as text, and never executes embedded code. Markdown rendering and full CommonMark conformance are not implemented.
+```bash
+python -m pip install -r requirements.txt
+```
+
+Validate front matter and document structure:
+
+```bash
+python tools/asc.py path/to/document.asc
+```
+
+Render the document body as an HTML fragment to standard output:
+
+```bash
+python tools/render.py path/to/document.asc
+```
+
+Write the rendered fragment to a file:
+
+```bash
+python tools/render.py path/to/document.asc --output output.html
+```
+
+Run the test suite:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+## Renderer profile and safety
+
+The reference renderer supports headings, paragraphs, emphasis, lists, blockquotes, fenced and inline code, links, images, and horizontal rules. It disables raw HTML passthrough and uses the Markdown engine's URL validation. Front matter is not included in rendered output. Code blocks are displayed as text and are never executed.
+
+Tables, task lists, footnotes, math, diagrams, and full CommonMark conformance are not part of the current renderer profile.
 
 ## Principles
 
 - UTF-8, human-readable source.
 - Explicit and portable metadata.
-- Markdown-compatible body syntax for the initial ASC profile.
-- No execution of embedded code during parsing or validation.
+- Markdown-compatible body syntax.
+- No execution of embedded code during parsing, validation, or rendering.
 - Preserve existing repository content unless a deliberate migration is approved.
 
 ## Attribution
