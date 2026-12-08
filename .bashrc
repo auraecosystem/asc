@@ -2,7 +2,7 @@
 
 # 2. Clone the repository to your local machine, replace <fork url> with your own fork.   
 git clone <https://github.com/auraecosystem/asc.git>
-cd asc-public-docs/
+cd asc/
 
 # 3. Create a branch to track your work
 git checkout -b asc
@@ -16,3 +16,8 @@ pip install -r requirements.txt
 
 # 6. Preview your changes, in the root of the repo run
 mkdocs serve
+python -m pip install -r requirements.txt
+
+python tools/asc.py examples/document.asc
+
+python -m unittest discover -s tests -v
