@@ -54,6 +54,25 @@ def _yaml_line(error):
     mark = getattr(error, "problem_mark", None)
     return mark.line + 2 if mark is not None else None
 
+def _has_recursive_structure(value: Any, active=None, complete=None) -> bool:
+    """Return True for cyclic YAML containers; shared, acyclic aliases are allowed."""
+    if not isinstance(value, (dict, list, tuple, set)):
+        return False
+    active = set() if active is None else active
+    complete = set() if complete is None else complete
+    identity = id(value)
+    if identity in active:
+        return True
+    if identity in complete:
+        return False
+    active.add(identity)
+    values = list(value.keys()) + list(value.values()) if isinstance(value, dict) else value
+    if any(_has_recursive_structure(item, active, complete) for item in values):
+        return True
+    active.remove(identity)
+    complete.add(identity)
+    return False
+
 def parse_text(source: str) -> Document:
     """Parse ASC text; body content is retained and never executed."""
     if source.startswith("\ufeff"):
@@ -73,6 +92,8 @@ def parse_text(source: str) -> Document:
         metadata = {}
     if not isinstance(metadata, dict):
         return Document(body=body, has_front_matter=True, diagnostics=[Diagnostic("error", "front matter must be a YAML mapping", 2)])
+    if _has_recursive_structure(metadata):
+        return Document(body=body, has_front_matter=True, diagnostics=[Diagnostic("error", "YAML aliases must not create recursive metadata structures")])
     doc = Document(metadata=metadata, body=body, has_front_matter=True)
     doc.diagnostics.extend(validate_metadata(metadata))
     return doc
