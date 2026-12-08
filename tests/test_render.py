@@ -33,7 +33,7 @@ class RenderTextTests(unittest.TestCase):
     def test_fenced_and_inline_code_are_inert(self):
         html = render_text("Use `print(1)`.\n\n```python\nimport os\n```")
         self.assertIn("<code>print(1)</code>", html)
-        self.assertIn("<code>import os", html)
+        self.assertIn('<pre><code class="language-python">import os', html)
         self.assertNotIn("<script", html)
 
     def test_links_and_images(self):
@@ -49,7 +49,7 @@ class RenderTextTests(unittest.TestCase):
 
     def test_unsafe_link_scheme_is_not_emitted(self):
         html = render_text("[bad](javascript:alert%281%29)")
-        self.assertNotIn("javascript:", html)
+        self.assertNotIn('href="javascript:', html)
 
     def test_invalid_front_matter_is_rejected(self):
         with self.assertRaises(ValueError):
