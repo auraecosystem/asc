@@ -67,5 +67,53 @@ class ParseTextTests(unittest.TestCase):
         self.assertFalse(doc.valid)
         self.assertIn("byte-order mark", doc.diagnostics[0].message)
 
+
+    def test_crlf_front_matter_preserves_body_exactly(self):
+        body = "\r\n# Heading\r\nBody\r\n"
+        doc = parse_text("---\r\ntitle: CRLF\r\n---\r\n" + body)
+        self.assertTrue(doc.valid)
+        self.assertEqual(doc.metadata["title"], "CRLF")
+        self.assertEqual(doc.body, body)
+
+    def test_malformed_metadata_types_are_rejected(self):
+        source = (
+            "---\n"
+            "title: [not, a, string]\n"
+            "description: false\n"
+            "author: 42\n"
+            "version: true\n"
+            "date: [2026, 12, 8]\n"
+            "tags: not-a-list\n"
+            "language: 17\n"
+            "---\nBody"
+        )
+        doc = parse_text(source)
+        self.assertFalse(doc.valid)
+        messages = [item.message for item in doc.diagnostics]
+        for field in ("title", "description", "author", "version", "date", "tags", "language"):
+            self.assertTrue(any(field in message for message in messages), field)
+
+    def test_valid_iso_dates_and_timestamps(self):
+        for value in ("2026-12-08", "2026-12-08T13:45:00+01:00", "2026-12-08T12:45:00Z"):
+            with self.subTest(value=value):
+                self.assertTrue(parse_text(f"---\ndate: '{value}'\n---\n").valid)
+
+    def test_invalid_iso_date_is_rejected(self):
+        doc = parse_text("---\ndate: '2026-02-30'\n---\n")
+        self.assertFalse(doc.valid)
+        self.assertTrue(any("ISO 8601" in item.message for item in doc.diagnostics))
+
+    def test_yaml_aliases_can_share_acyclic_values(self):
+        doc = parse_text("---\ntags: &labels [alpha, beta]\ncustom_tags: *labels\n---\n")
+        self.assertTrue(doc.valid)
+        self.assertIs(doc.metadata["tags"], doc.metadata["custom_tags"])
+        self.assertEqual(doc.metadata["tags"], ["alpha", "beta"])
+
+    def test_recursive_yaml_alias_is_rejected(self):
+        doc = parse_text("---\nloop: &loop\n  - *loop\n---\n")
+        self.assertFalse(doc.valid)
+        self.assertTrue(any("recursive metadata" in item.message for item in doc.diagnostics))
+
+
 if __name__ == "__main__":
     unittest.main()
