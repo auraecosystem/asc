@@ -23,7 +23,7 @@ Front matter is optional. If present, it must be the first content in the file a
 ## Encoding
 
 - UTF-8 is required.
-- A byte-order mark is discouraged.
+- A byte-order mark is not permitted by the current reference parser.
 - LF is recommended.
 - A final newline is recommended.
 
