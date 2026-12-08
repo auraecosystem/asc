@@ -52,6 +52,8 @@ A parser or validator:
 - MUST treat the document as data.
 - MUST NOT execute code blocks, scripts, shell commands, or embedded expressions.
 - MUST report malformed front matter clearly.
+- MUST reject duplicate keys in front matter mappings.
+- MAY accept YAML anchors and aliases for shared acyclic values; recursive or cyclic metadata structures MUST be rejected.
 - MUST preserve body content during metadata-only edits.
 - SHOULD report source locations for diagnostics.
 - SHOULD impose configurable document-size and resource limits.
