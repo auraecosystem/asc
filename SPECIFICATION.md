@@ -70,4 +70,4 @@ A conforming ASC document uses UTF-8 text, valid optional front matter, and the 
 
 ## 10. Implementation status
 
-This repository currently contains the written profile and examples. A parser, validator, renderer, and formal test suite remain future work.
+This repository contains the written profile, a Python reference parser and metadata validator, and a unit test suite. Markdown rendering and full CommonMark conformance remain future work.
