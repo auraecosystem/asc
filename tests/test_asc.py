@@ -14,7 +14,7 @@ class ParseTextTests(unittest.TestCase):
 
     def test_front_matter_and_body_are_separated_exactly(self):
         body = "\n# Heading\n\ncode sample: do-not-run\n"
-        doc = parse_text("---\ntitle: Test\nformat: asc\nversion: 1\n---" + body)
+        doc = parse_text("---\ntitle: Test\nformat: asc\nversion: 1\n---\n" + body)
         self.assertTrue(doc.valid)
         self.assertEqual(doc.metadata["title"], "Test")
         self.assertEqual(doc.body, body)
